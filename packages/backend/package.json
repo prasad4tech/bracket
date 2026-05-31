@@ -1,0 +1,30 @@
+{
+    "name": "@worldcup/backend",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    
+    "scripts": {
+        "build": "tsc --build",
+        "bundle": "bash scripts/bundle-lambdas.sh",
+        "clean": "tsc --build --clean",
+        "dev": "DEV_MODE=true DEV_AUTH_EMAIL=admin@local.dev DYNAMODB_ENDPOINT=http://localhost:8000 TABLE_NAME=WorldCupBracket AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local tsx src/dev-server.ts",
+        "seed": "DYNAMODB_ENDPOINT=http://localhost:8000 TABLE_NAME=WorldCupBracket AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local npx tsx src/seed-dev-data.ts"
+    },
+    "dependencies": {
+        "@aws-sdk/client-cognito-identity-provider": "3.1032.0",
+        "@aws-sdk/client-dynamodb": "3.1032.0",
+        "@aws-sdk/client-ses": "3.1032.0",
+        "@aws-sdk/lib-dynamodb": "3.1032.0",
+        "@worldcup/shared": "1.0.0",
+        "aws-jwt-verify": "5.1.1"
+    },
+    "devDependencies": {
+        "@types/aws-lambda": "8.10.161",
+        "@types/node": "22.19.17",
+        "esbuild": "0.28.0",
+        "tsx": "^4.21.0"
+    }
+}

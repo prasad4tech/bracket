@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Cup 2026 - DynamoDB Entity Model</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0d1b2a;
+            color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d4a843;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #4cc9f0;
+            font-weight: normal;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .mermaid {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 1200px;
+        }
+
+        .legend {
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .legend-card {
+            background: #1a1f3d;
+            border: 1px solid #4cc9f033;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .legend-card h3 {
+            color: #d4a843;
+            margin: 0 0 8px 0;
+            font-size: 14px;
+        }
+
+        .legend-card code {
+            color: #4cc9f0;
+            font-size: 12px;
+        }
+
+        .legend-card p {
+            margin: 4px 0;
+            font-size: 13px;
+            color: #f0f4f8cc;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>⚽ World Cup 2026 Bracket System</h1>
+    <h2>DynamoDB Single-Table Entity Model</h2>
+
+    <div class="mermaid">
+        erDiagram
+        USER {
+        string email PK
+        string name
+        string picture
+        string role
+        string createdAt
+        }
+
+        BRACKET {
+        string bracketId PK
+        string name
+        string adminEmail
+        boolean locked
+        string lockedAt
+        map pointsConfig
+        string createdAt
+        }
+
+        BRACKET_MEMBER {
+        string bracketId FK
+        string email FK
+        string name
+        string role
+        string status
+        string inviteToken
+        string joinedAt
+        }
+
+        PREDICTION {
+        string bracketId FK
+        string email FK
+        number matchId
+        number team1Score
+        number team2Score
+        string predictedOutcome
+        string updatedAt
+        }
+
+        MATCH_RESULT {
+        number matchId PK
+        number team1Score
+        number team2Score
+        string outcome
+        string enteredBy
+        string enteredAt
+        }
+
+        LEADERBOARD_ENTRY {
+        string bracketId FK
+        string email FK
+        string name
+        number totalPoints
+        number correctResults
+        number correctGoalDiffs
+        number correctScoreLines
+        number rank
+        }
+
+        USER ||--o{ BRACKET_MEMBER : "joins brackets"
+        BRACKET ||--o{ BRACKET_MEMBER : "has members"
+        BRACKET ||--o{ LEADERBOARD_ENTRY : "has rankings"
+        BRACKET_MEMBER ||--o{ PREDICTION : "submits"
+        MATCH_RESULT }o--o{ PREDICTION : "scored against"
+    </div>
+
+    <div class="legend">
+        <div class="legend-card">
+            <h3>USER</h3>
+            <code>PK: USER#&lbrace;email&rbrace; | SK: PROFILE</code>
+            <p>System-level user account. Role: super_admin, bracket_admin, or participant.</p>
+            <p>GSI1: ROLE#&lbrace;role&rbrace; → USER#&lbrace;email&rbrace;</p>
+        </div>
+        <div class="legend-card">
+            <h3>BRACKET</h3>
+            <code>PK: BRACKET#&lbrace;id&rbrace; | SK: META</code>
+            <p>A prediction competition with configurable points, lock state, and assigned admin.</p>
+        </div>
+        <div class="legend-card">
+            <h3>BRACKET_MEMBER</h3>
+            <code>PK: BRACKET#&lbrace;id&rbrace; | SK: MEMBER#&lbrace;email&rbrace;</code>
+            <p>Links users to brackets. Status lifecycle: invited → accepted_unpaid → accepted_paid.</p>
+            <p>GSI1: USER#&lbrace;email&rbrace; → BRACKET#&lbrace;id&rbrace;</p>
+        </div>
+        <div class="legend-card">
+            <h3>PREDICTION</h3>
+            <code>PK: BRACKET#&lbrace;id&rbrace;#USER#&lbrace;email&rbrace; | SK: PRED#&lbrace;matchId&rbrace;</code>
+            <p>A participant's score prediction for a single match (1–104).</p>
+        </div>
+        <div class="legend-card">
+            <h3>MATCH_RESULT (Global)</h3>
+            <code>PK: GLOBAL#RESULTS | SK: RESULT#&lbrace;matchId&rbrace;</code>
+            <p>Actual match scores entered once, shared across all brackets.</p>
+        </div>
+        <div class="legend-card">
+            <h3>LEADERBOARD_ENTRY</h3>
+            <code>PK: BRACKET#&lbrace;id&rbrace; | SK: RANK#&lbrace;email&rbrace;</code>
+            <p>Calculated rankings per bracket. Rebuilt when results are entered.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ theme: 'default', startOnLoad: true });</script>
+</body>
+
+</html>

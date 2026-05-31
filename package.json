@@ -1,0 +1,26 @@
+{
+    "name": "worldcup-bracket-system",
+    "version": "1.0.0",
+    "type": "module",
+    "private": true,
+    "workspaces": [
+        "packages/shared",
+        "packages/backend",
+        "packages/frontend"
+    ],
+    "scripts": {
+        "build": "tsc --build",
+        "test": "jest --config jest.config.cjs",
+        "test:shared": "jest --config jest.config.cjs --projects packages/shared",
+        "test:backend": "jest --config jest.config.cjs --projects packages/backend",
+        "clean": "tsc --build --clean"
+    },
+    "devDependencies": {
+        "@types/jest": "30.0.0",
+        "fast-check": "4.7.0",
+        "jest": "30.3.0",
+        "ts-jest": "29.4.9",
+        "ts-node": "10.9.2",
+        "typescript": "6.0.3"
+    }
+}

@@ -1,0 +1,33 @@
+{
+    "compilerOptions": {
+        "strict": true,
+        "target": "ES2020",
+        "module": "node16",
+        "moduleResolution": "node16",
+        "esModuleInterop": true,
+        "declaration": true,
+        "declarationMap": true,
+        "sourceMap": true,
+        "composite": true,
+        "incremental": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "resolveJsonModule": true
+    },
+    "references": [
+        {
+            "path": "packages/shared"
+        },
+        {
+            "path": "packages/backend"
+        },
+        {
+            "path": "packages/frontend"
+        }
+    ],
+    "files": [],
+    "ts-node": {
+        "esm": true,
+        "experimentalSpecifierResolution": "node"
+    }
+}
