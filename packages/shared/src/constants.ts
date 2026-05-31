@@ -1,27 +1,20 @@
-import type { PhasePoints, PointsConfig } from './types.js';
+import type { PointsConfig } from './types.js';
 
-// Default group-stage point values (Req 1.3, 8.2)
-const DEFAULT_GROUP_PHASE_POINTS: PhasePoints = {
-  correctResult: 5,
-  correctGoalDiff: 5,
-  correctScoreLine: 10,
-};
-
-// Default points configuration. Knockout phases start with the same values
-// as the group stage; admin can bump them in the UI.
 export const DEFAULT_POINTS_CONFIG: PointsConfig = {
-  ...DEFAULT_GROUP_PHASE_POINTS,
+  correctResult: 50,
+  correctGoalDiff: 25,
+  correctScoreLine: 25,
   knockoutPoints: {
-    'Round of 32': { ...DEFAULT_GROUP_PHASE_POINTS },
-    'Round of 16': { ...DEFAULT_GROUP_PHASE_POINTS },
-    'Quarter-finals': { ...DEFAULT_GROUP_PHASE_POINTS },
-    'Semi-finals': { ...DEFAULT_GROUP_PHASE_POINTS },
-    'Third Place': { ...DEFAULT_GROUP_PHASE_POINTS },
-    Final: { ...DEFAULT_GROUP_PHASE_POINTS },
+    'Round of 32': { correctResult: 50, correctGoalDiff: 25, correctScoreLine: 25 },
+    'Round of 16': { correctResult: 100, correctGoalDiff: 50, correctScoreLine: 50 },
+    'Quarter-finals': { correctResult: 200, correctGoalDiff: 100, correctScoreLine: 100 },
+    'Semi-finals': { correctResult: 400, correctGoalDiff: 200, correctScoreLine: 200 },
+    'Third Place': { correctResult: 400, correctGoalDiff: 200, correctScoreLine: 200 },
+    Final: { correctResult: 800, correctGoalDiff: 400, correctScoreLine: 400 },
   },
-  correctPenaltyWinner: 3,
-  correctPenaltyGoalDiff: 3,
-  correctPenaltyScoreLine: 5,
+  correctPenaltyWinner: 50,
+  correctPenaltyGoalDiff: 25,
+  correctPenaltyScoreLine: 25,
 };
 
 // User roles (Req 13.1)

@@ -147,7 +147,7 @@ export default function BracketDashboard() {
           <PredictionForm bracketId={bracketId} token={token} locked={bracket.locked} groupStageLocked={bracket.groupStageLocked} />
         )}
         {activeTab === 'all-predictions' && token && bracketId && (
-          <AllPredictions bracketId={bracketId} token={token} locked={bracket.locked} isAdmin={isAdmin} />
+          <AllPredictions bracketId={bracketId} token={token} locked={bracket.locked} groupStageLocked={bracket.groupStageLocked} isAdmin={isAdmin} />
         )}
         {activeTab === 'leaderboard' && token && bracketId && (
           <Leaderboard bracketId={bracketId} token={token} />

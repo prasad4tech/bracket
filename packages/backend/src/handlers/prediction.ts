@@ -163,7 +163,9 @@ const handleGetParticipantPredictions = withAuth(
 
 /**
  * GET /brackets/{bracketId}/all-predictions
- * Return all participants' predictions (only when bracket is locked).
+ * Return all participants' predictions.
+ * Group stage predictions are visible once group stage is locked.
+ * Knockout predictions are visible once the bracket is fully locked.
  */
 const handleGetAllPredictions = withAuth(
   withRoleCheck('member')(async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -174,16 +176,22 @@ const handleGetAllPredictions = withAuth(
     if (!bracket) throw new AppError(ErrorCode.NOT_FOUND, `Bracket '${bracketId}' not found.`);
 
     const { user, bracketMembership } = getRequestContext(event);
-    if (!bracket.locked && !canAdminBracket(user.role, bracketMembership)) {
+    const isAdmin = canAdminBracket(user.role, bracketMembership);
+
+    if (!bracket.locked && !bracket.groupStageLocked && !isAdmin) {
       throw new AppError(ErrorCode.FORBIDDEN, 'Predictions can only be viewed after the bracket is locked.');
     }
+
+    // Non-admins can only see knockout predictions once the bracket is fully locked
+    const groupStageOnly = !bracket.locked && !isAdmin;
 
     const members = await listMembers(bracketId);
     const allPredictions: { email: string; name: string; predictions: Prediction[] }[] = [];
 
     for (const member of members) {
       const predictions = await getPredictions(bracketId, member.email);
-      allPredictions.push({ email: member.email, name: member.name, predictions });
+      const filtered = groupStageOnly ? predictions.filter((p) => p.matchId <= 72) : predictions;
+      allPredictions.push({ email: member.email, name: member.name, predictions: filtered });
     }
 
     const extraHeaders: Record<string, string> = {};

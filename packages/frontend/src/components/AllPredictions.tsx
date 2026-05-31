@@ -11,6 +11,7 @@ interface AllPredictionsProps {
   bracketId: string;
   token: string;
   locked: boolean;
+  groupStageLocked?: boolean;
   isAdmin?: boolean;
 }
 
@@ -43,13 +44,15 @@ function groupIntoSections(): Section[] {
   return sections;
 }
 
-export default function AllPredictions({ bracketId, token, locked, isAdmin = false }: AllPredictionsProps) {
+export default function AllPredictions({ bracketId, token, locked, groupStageLocked = false, isAdmin = false }: AllPredictionsProps) {
   const [participants, setParticipants] = useState<ParticipantPredictions[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const canView = locked || groupStageLocked || isAdmin;
+
   useEffect(() => {
-    if (!locked && !isAdmin) { setLoading(false); return; }
+    if (!canView) { setLoading(false); return; }
     async function fetchAll() {
       setLoading(true);
       setError(null);
@@ -67,7 +70,7 @@ export default function AllPredictions({ bracketId, token, locked, isAdmin = fal
       }
     }
     fetchAll();
-  }, [bracketId, token, locked]);
+  }, [bracketId, token, locked, groupStageLocked]);
 
   // Build a lookup: participantIndex → matchId → "1 – 0"
   const predMaps = useMemo(() => {
@@ -80,9 +83,14 @@ export default function AllPredictions({ bracketId, token, locked, isAdmin = fal
     });
   }, [participants]);
 
-  const sections = useMemo(() => groupIntoSections(), []);
+  const allSections = useMemo(() => groupIntoSections(), []);
+  // When only group stage is locked, only show group stage sections
+  const sections = useMemo(
+    () => (locked || isAdmin ? allSections : allSections.filter((s) => s.matches[0]?.phase === 'Group Stage')),
+    [allSections, locked, isAdmin],
+  );
 
-  if (!locked && !isAdmin) {
+  if (!canView) {
     return (
       <div className="rounded bg-amber-50 border border-amber-200 px-4 py-3 text-amber-800 text-sm">
         🔒 Predictions from other participants will be visible after the bracket is locked.
@@ -104,6 +112,11 @@ export default function AllPredictions({ bracketId, token, locked, isAdmin = fal
 
   return (
     <div>
+      {groupStageLocked && !locked && !isAdmin && (
+        <div className="mb-4 rounded bg-amber-50 border border-amber-200 px-4 py-3 text-amber-800 text-sm">
+          🔒 Knockout Stage predictions will be visible after the bracket is fully locked.
+        </div>
+      )}
       <p className="mb-4 text-sm text-gray-500">{participants.length} participants</p>
 
       {sections.map((section) => (
